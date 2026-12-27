@@ -31,7 +31,7 @@
         android:name=".Application"
         android:banner="@mipmap/ic_banner"
         android:icon="@mipmap/ic_launcher"
-        android:label="Hiddify"
+        android:label="AEXVA"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security_config"
@@ -93,6 +93,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
+                <data android:scheme="aexva" />
                 <data android:scheme="hiddify" />
                 <data android:scheme="v2ray" />
                 <data android:scheme="v2rayn" />
@@ -134,7 +135,7 @@
             android:name=".OpenFileActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:label="Hiddify"
+            android:label="AEXVA"
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
@@ -158,7 +159,7 @@
         <receiver
             android:name=".widget.HiddifyWidgetBar"
             android:exported="false"
-            android:label="Hiddify">
+            android:label="AEXVA">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -170,7 +171,7 @@
         <receiver
             android:name=".widget.HiddifyWidgetSmall"
             android:exported="false"
-            android:label="Hiddify">
+            android:label="AEXVA">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -182,7 +183,7 @@
         <receiver
             android:name=".widget.HiddifyWidgetProvider"
             android:exported="false"
-            android:label="Hiddify">
+            android:label="AEXVA">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -194,7 +195,7 @@
         <receiver
             android:name=".widget.HiddifyWidgetLarge"
             android:exported="false"
-            android:label="Hiddify">
+            android:label="AEXVA">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

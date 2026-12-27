@@ -7,6 +7,7 @@ import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hiddify/utils/link_parsers.dart';
 
 /// What a subscription request tells the provider: the user agent a panel picks the format of the
 /// subscription by, and the device id (HWID) a panel limits the devices of a subscription by, in
@@ -35,10 +36,16 @@ class SubscriptionIdentity {
   final bool hwidPerHost;
 
   /// The headers of a request to [url]: the device id it is sent, none when it is off.
+  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.2.2 sing-box' : userAgent;
+
+  List<String> otherUserAgentsFor(String url) => isAexvaSubscriptionEndpoint(url) ? const [] : otherUserAgents;
+
   Map<String, String> headersFor(String url) {
     final base = hwidBase;
-    if (base == null) return const {};
-    return {'x-hwid': hwidPerHost ? hwidForHost(base, Uri.tryParse(url.trim())?.host ?? '') : base};
+    return {
+      if (isAexvaSubscriptionEndpoint(url)) 'x-aexva-client': '2',
+      if (base != null) 'x-hwid': hwidPerHost ? hwidForHost(base, Uri.tryParse(url.trim())?.host ?? '') : base,
+    };
   }
 }
 

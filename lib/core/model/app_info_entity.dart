@@ -20,7 +20,7 @@ abstract class AppInfoEntity with _$AppInfoEntity {
     required Environment environment,
   }) = _AppInfoEntity;
 
-  String get userAgent => "HiddifyNext/$version ($operatingSystem) like ClashMeta v2ray sing-box";
+  String get userAgent => "AEXVA/$version ($operatingSystem) like ClashMeta v2ray sing-box";
 
   /// The version with its beta: 6.3.0.b1.
   String get fullVersion => beta.isEmpty ? version : "$version.$beta";

@@ -1,7 +1,33 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/utils/link_parsers.dart';
 
 void main() {
+  group('AEXVA import', () {
+    String link(String url) => 'aexva://import/v1/${base64Url.encode(utf8.encode(url)).replaceAll('=', '')}';
+    test('valid subscription', () {
+      expect(LinkParser.parse(link('https://sub.aexva.shop/test-token'))?.url,
+          'https://sub.aexva.shop/test-token');
+    });
+    test('rejects spoofed domains and non-HTTPS', () {
+      for (final url in [
+        'http://sub.aexva.shop/test-token',
+        'https://sub.aexva.shop.evil.example/test-token',
+        'https://evil.example/test-token',
+        'https://sub.aexva.shop@evil.example/test-token',
+        'https://sub.aexva.shop:8443/test-token',
+        'https://sub.aexva.shop/',
+      ]) {
+        expect(LinkParser.parse(link(url)), isNull);
+      }
+    });
+    test('rejects malformed or unknown version', () {
+      expect(LinkParser.parse('aexva://import/v2/invalid'), isNull);
+      expect(LinkParser.parse('aexva://import/v1/!'), isNull);
+    });
+  });
+
   group("LinkParser.deep - hiddify scheme", () {
     test("path form uses the fragment as the name", () {
       final link = LinkParser.deep("hiddify://import/https://sub.com/x#MyProfile");

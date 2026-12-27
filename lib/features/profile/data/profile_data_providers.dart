@@ -43,8 +43,8 @@ ProfileParser profileParser(Ref ref) {
     userAgent: ref.watch(httpClientProvider).userAgent,
     coreFetch: (url, identity, {required cancel}) => core.fetchUrl(
       url,
-      userAgent: identity.userAgent,
-      otherUserAgents: identity.otherUserAgents,
+      userAgent: identity.userAgentFor(url),
+      otherUserAgents: identity.otherUserAgentsFor(url),
       headers: identity.headersFor(url),
       timeout: const Duration(seconds: 30),
       cancel: cancel,
