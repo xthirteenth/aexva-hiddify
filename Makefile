@@ -557,9 +557,11 @@ macos-libs:
 			https://raw.githubusercontent.com/hiddify/hiddify-core/$$(git rev-parse HEAD:hiddify-core)/cmd/launcher/main.c; }
 
 ios-libs:
+	git submodule update --init --recursive
+	@test "$$(git -C hiddify-core rev-parse HEAD)" = "$$(git rev-parse HEAD:hiddify-core)"
+	bash scripts/apply-aexva-core-patches.sh
 	mkdir -p $(IOS_OUT)
-	rm -rf $(IOS_OUT)/HiddifyCore $(IOS_OUT)/HiddifyCore.xcframework
-	curl -fL --retry 5 --retry-delay 5 --retry-all-errors $(CORE_URL)/$(CORE_NAME)-ios.tar.gz | tar xz -C "$(IOS_OUT)"
+	$(MAKE) build-ios-libs
 	test -f $(IOS_OUT)/HiddifyCore/Package.swift
 
 get-geo-assets:
@@ -640,8 +642,6 @@ ios-temp-prepare:
 
 .PHONY: aexva-ios-prepare
 aexva-ios-prepare:
-	git submodule update --init --recursive
-	@test "$$(git -C hiddify-core rev-parse HEAD)" = "$$(git rev-parse HEAD:hiddify-core)"
 	$(MAKE) common-prepare
-	$(MAKE) build-ios-libs
+	$(MAKE) ios-libs
 	cd ios && pod install

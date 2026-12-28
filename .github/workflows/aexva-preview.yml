@@ -16,3 +16,18 @@ jobs:
           platform: common
           install-deps: 'false'
       - run: flutter test test/utils/link_parsers_test.dart test/features/profile/data/subscription_identity_test.dart
+  mieru-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: hiddify-core/go.mod
+          cache-dependency-path: hiddify-core/go.sum
+      - run: bash scripts/apply-aexva-core-patches.sh
+      - name: Test patched Mieru client options
+        working-directory: hiddify-core
+        run: go test github.com/sagernet/sing-box/protocol/mieru -run '^TestAexvaMieruOptions$' -count=1

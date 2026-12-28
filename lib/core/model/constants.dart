@@ -8,11 +8,11 @@ abstract class Constants {
   static const licenseUrl = "https://github.com/hiddify/hiddify-app/blob/main/LICENSE.md";
   static const githubReleasesApiUrl = "https://api.github.com/repos/xthirteenth/aexva-hiddify/releases";
   static const githubLatestReleaseUrl = "https://github.com/xthirteenth/aexva-hiddify/releases/latest";
-  static const telegramChannelUrl = "https://t.me/hiddify";
-  static const telegramChannelHandle = "@hiddify";
+  static const telegramChannelUrl = "https://t.me/aexva_vpn";
+  static const telegramChannelHandle = "@aexva_vpn";
 
   /// Opens the channel in the Telegram app; [telegramChannelUrl] when the app is not there.
-  static const telegramChannelAppUrl = "tg://resolve?domain=hiddify";
+  static const telegramChannelAppUrl = "tg://resolve?domain=aexva_vpn";
   static const bugReportEmail = "bug@hiddify.com";
 
   /// The bot that turns a report into an issue; the app starts it with the device's details

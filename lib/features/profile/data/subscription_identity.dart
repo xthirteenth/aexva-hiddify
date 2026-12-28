@@ -7,6 +7,7 @@ import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/utils/link_parsers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// What a subscription request tells the provider: the user agent a panel picks the format of the
@@ -20,6 +21,7 @@ class SubscriptionIdentity {
     this.otherUserAgents = const [],
     this.hwidBase,
     this.hwidPerHost = true,
+    this.extendedMieru = false,
   });
 
   final String userAgent;
@@ -35,15 +37,18 @@ class SubscriptionIdentity {
   /// user turns it off to send the HWID another app had, which the panel already knows.
   final bool hwidPerHost;
 
+  /// Only the iOS build currently uses the patched Mieru core.
+  final bool extendedMieru;
+
   /// The AEXVA endpoint uses a dedicated format selector recognised by the panel.
-  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.2.2 singbox' : userAgent;
+  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.3.0 singbox' : userAgent;
 
   List<String> otherUserAgentsFor(String url) => isAexvaSubscriptionEndpoint(url) ? const [] : otherUserAgents;
 
   Map<String, String> headersFor(String url) {
     final base = hwidBase;
     return {
-      if (isAexvaSubscriptionEndpoint(url)) 'x-aexva-client': '2',
+      if (isAexvaSubscriptionEndpoint(url)) 'x-aexva-client': extendedMieru ? '3' : '2',
       if (base != null) 'x-hwid': hwidPerHost ? hwidForHost(base, Uri.tryParse(url.trim())?.host ?? '') : base,
     };
   }
@@ -135,12 +140,13 @@ final subscriptionIdentityProvider = Provider<SubscriptionIdentity>((ref) {
   final userAgent = custom.isNotEmpty ? custom : ref.watch(appInfoProvider).requireValue.userAgent;
   final otherUserAgents = custom.isNotEmpty ? const <String>[] : fallbackUserAgents;
   if (!ref.watch(SubscriptionPreferences.sendHwid)) {
-    return SubscriptionIdentity(userAgent: userAgent, otherUserAgents: otherUserAgents);
+    return SubscriptionIdentity(userAgent: userAgent, otherUserAgents: otherUserAgents, extendedMieru: PlatformUtils.isIOS);
   }
   return SubscriptionIdentity(
     userAgent: userAgent,
     otherUserAgents: otherUserAgents,
     hwidBase: ref.watch(SubscriptionPreferences.hwid),
     hwidPerHost: ref.watch(SubscriptionPreferences.uniqueHwid),
+    extendedMieru: PlatformUtils.isIOS,
   );
 });

@@ -1,0 +1,85 @@
+--- a/option/mieru.go
++++ b/option/mieru.go
+@@ -7,6 +7,7 @@
+ 	PortBindings  []MieruPortBinding `json:"portBindings,omitempty"`
+ 	UserName      string             `json:"username,omitempty"`
+ 	Password      string             `json:"password,omitempty"`
++	MTU           int32              `json:"mtu,omitempty"` // AEXVA: UDP client MTU
+ 	Multiplexing  string             `json:"multiplexing,omitempty"`
+ 	HandshakeMode string             `json:"handshake_mode,omitempty"`
+ 	TCPFragment   *MieruTCPFragment  `json:"tcp_fragment,omitempty"` //H
+--- a/protocol/mieru/common.go
++++ b/protocol/mieru/common.go
+@@ -79,6 +79,9 @@
+ 	case "", "DEFAULT", "MULTIPLEXING_DEFAULT":
+ 		return mierupb.MultiplexingLevel_MULTIPLEXING_DEFAULT.Enum()
+ 
++	case "OFF", "MULTIPLEXING_OFF":
++		return mierupb.MultiplexingLevel_MULTIPLEXING_OFF.Enum()
++
+ 	case "LOW", "MULTIPLEXING_LOW":
+ 		return mierupb.MultiplexingLevel_MULTIPLEXING_LOW.Enum()
+ 
+--- a/protocol/mieru/outbound.go
++++ b/protocol/mieru/outbound.go
+@@ -207,6 +207,9 @@
+ 			BypassDialerDNS: true,
+ 		},
+ 	}
++	if options.MTU != 0 {
++		config.Profile.Mtu = proto.Int32(options.MTU)
++	}
+ 	if multiplexing, ok := mierupb.MultiplexingLevel_value[options.Multiplexing]; ok {
+ 		config.Profile.Multiplexing = &mierupb.MultiplexingConfig{
+ 			Level: mierupb.MultiplexingLevel(multiplexing).Enum(),
+@@ -233,6 +236,9 @@
+ 	if options.Password == "" {
+ 		return fmt.Errorf("password is empty")
+ 	}
++	if options.MTU != 0 && (options.MTU < 1280 || options.MTU > 1500) {
++		return fmt.Errorf("mieru mtu must be between 1280 and 1500")
++	}
+ 	if getMultiplexingLevel(options.Multiplexing) == nil {
+ 		return fmt.Errorf("invalid multiplexing level: %s", options.Multiplexing)
+ 	}
+--- /dev/null
++++ b/protocol/mieru/aexva_options_test.go
+@@ -0,0 +1,38 @@
++package mieru
++
++import (
++	"testing"
++
++	mierupb "github.com/enfein/mieru/v3/pkg/appctl/appctlpb"
++	"github.com/sagernet/sing-box/option"
++)
++
++func TestAexvaMieruOptions(t *testing.T) {
++	options := option.MieruOutboundOptions{
++		ServerOptions: option.ServerOptions{Server: "example.com"},
++		PortBindings: []option.MieruPortBinding{{Protocol: "UDP", Port: 18443}},
++		UserName: "test",
++		Password: "test-only",
++		MTU: 1400,
++		Multiplexing: "MULTIPLEXING_OFF",
++	}
++	config, err := buildMieruClientConfig(options, mieruDialer{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if config.Profile.GetMtu() != 1400 {
++		t.Fatalf("MTU not passed to Mieru: %d", config.Profile.GetMtu())
++	}
++	if config.Profile.GetMultiplexing().GetLevel() != mierupb.MultiplexingLevel_MULTIPLEXING_OFF {
++		t.Fatal("multiplexing OFF not passed to Mieru")
++	}
++	options.MTU = 0
++	config, err = buildMieruClientConfig(options, mieruDialer{})
++	if err != nil || config.Profile.Mtu != nil {
++		t.Fatal("default MTU must remain unset")
++	}
++	options.MTU = 1279
++	if err := validateMieruOptions(options); err == nil {
++		t.Fatal("invalid MTU must be rejected")
++	}
++}

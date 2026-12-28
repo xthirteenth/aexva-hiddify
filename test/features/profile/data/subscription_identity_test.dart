@@ -11,9 +11,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('AEXVA format selector is restricted to the native HTTPS endpoint', () {
-    const identity = SubscriptionIdentity(userAgent: 'Custom/2', otherUserAgents: ['fallback'], hwidBase: 'test-device-identifier');
+    const identity = SubscriptionIdentity(userAgent: 'Custom/2', otherUserAgents: ['fallback'], hwidBase: 'test-device-identifier', extendedMieru: true);
     const url = 'https://sub.aexva.shop/test-token';
-    expect(identity.headersFor(url)['x-aexva-client'], '2');
+    expect(identity.headersFor(url)['x-aexva-client'], '3');
+    expect(const SubscriptionIdentity(userAgent: 'test').headersFor(url)['x-aexva-client'], '2');
     expect(identity.headersFor(url)['x-hwid'], hwidForHost('test-device-identifier', 'sub.aexva.shop'));
     expect(identity.userAgentFor(url), contains('singbox'));
     expect(identity.otherUserAgentsFor(url), isEmpty);
