@@ -41,7 +41,7 @@ class SubscriptionIdentity {
   final bool extendedMieru;
 
   /// The AEXVA endpoint uses a dedicated format selector recognised by the panel.
-  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.3.0 singbox' : userAgent;
+  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.3.1 singbox' : userAgent;
 
   List<String> otherUserAgentsFor(String url) => isAexvaSubscriptionEndpoint(url) ? const [] : otherUserAgents;
 

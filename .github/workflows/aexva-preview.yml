@@ -15,7 +15,7 @@ jobs:
         with:
           platform: common
           install-deps: 'false'
-      - run: flutter test test/utils/link_parsers_test.dart test/features/profile/data/subscription_identity_test.dart
+      - run: flutter test test/utils/link_parsers_test.dart test/features/profile/data/subscription_identity_test.dart test/features/home/connection_log_panel_test.dart test/features/home/home_title_test.dart test/features/home/connection_button_still_light_test.dart
   mieru-core:
     runs-on: ubuntu-latest
     timeout-minutes: 30

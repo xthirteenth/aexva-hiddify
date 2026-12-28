@@ -7,6 +7,7 @@ import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home/widget/connection_button.dart';
+import 'package:hiddify/features/home/widget/connection_log_panel.dart';
 import 'package:hiddify/features/home/widget/forwarding_card.dart';
 import 'package:hiddify/features/home/widget/local_proxy_hint.dart';
 import 'package:hiddify/features/home/widget/switch_profile_hint.dart';
@@ -88,7 +89,7 @@ class HomePage extends HookConsumerWidget {
                 // darker towards the edges. Both barely there, centred on where the button sits.
                 gradient: theme.brightness == Brightness.dark
                     ? RadialGradient(
-                        center: const Alignment(0, -.15),
+                        center: const Alignment(0, .45),
                         radius: .85,
                         colors: [
                           Colors.white.withValues(alpha: .045),
@@ -100,7 +101,7 @@ class HomePage extends HookConsumerWidget {
                     // one smooth fall from the centre: the dark band that followed the light one drew a
                     // visible ring round the button, sharpest where the renderer does not dither
                     : RadialGradient(
-                        center: const Alignment(0, -.15),
+                        center: const Alignment(0, .45),
                         radius: 1.1,
                         colors: [
                           Colors.white.withValues(alpha: .4),
@@ -160,20 +161,27 @@ class HomePage extends HookConsumerWidget {
                               },
                               const SliverToBoxAdapter(child: SwitchProfileHint()),
                               const SliverToBoxAdapter(child: ForwardingCard()),
-                              const SliverFillRemaining(
+                              SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [ConnectionButton(), ActiveProxyDelayIndicator()],
+                                      child: SizedBox(
+                                        // A finite intrinsic height keeps short screens scrollable
+                                        // without asking the nested ListView for its intrinsic size.
+                                        height: (MediaQuery.sizeOf(context).height * .25).clamp(150.0, 280.0).toDouble(),
+                                        child: ConnectionLogPanel(
+                                          title: t.pages.logs.title,
+                                          emptyLabel: t.common.empty,
+                                          onOpenLogs: () => context.goNamed('logs'),
+                                        ),
                                       ),
                                     ),
-                                    ActiveProxyFooter(),
-                                    Gap(32),
+                                    const Gap(12),
+                                    const ConnectionButton(compact: true),
+                                    const ActiveProxyDelayIndicator(),
+                                    const ActiveProxyFooter(),
+                                    const Gap(32),
                                   ],
                                 ),
                               ),

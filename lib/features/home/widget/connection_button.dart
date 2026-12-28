@@ -54,7 +54,9 @@ _Look _lookOf(AsyncValue<ConnectionStatus> status) => switch (status) {
 };
 
 class ConnectionButton extends HookConsumerWidget {
-  const ConnectionButton({super.key});
+  const ConnectionButton({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -105,6 +107,7 @@ class ConnectionButton extends HookConsumerWidget {
     const buttonTheme = ConnectionButtonTheme.light;
     final today = DateTime.now();
     final button = _ConnectionButton(
+      compact: compact,
       look: look,
       onTap: onTap,
       onHold: holdToStop ? stop : null,
@@ -236,6 +239,7 @@ EclipseTraffic stillLightTraffic(EclipseTraffic t, {required bool background}) =
 
 class _ConnectionButton extends HookWidget {
   const _ConnectionButton({
+    required this.compact,
     required this.look,
     required this.onTap,
     required this.onHold,
@@ -254,6 +258,7 @@ class _ConnectionButton extends HookWidget {
     required this.useImage,
   });
 
+  final bool compact;
   final _Look look;
   final VoidCallback? onTap;
 
@@ -327,7 +332,7 @@ class _ConnectionButton extends HookWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final scale = _compact * _scaleFor(MediaQuery.sizeOf(context).height);
+    final scale = (compact ? .72 : _compact) * _scaleFor(MediaQuery.sizeOf(context).height);
     final clock = useMemoized(() => Stopwatch()..start());
     double now() => clock.elapsedMicroseconds / 1e6;
     // keyboard / TV remote focus: a ring round the button, so the face and its logo stay visible
