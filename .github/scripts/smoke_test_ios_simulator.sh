@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-bundle_id="apple.hiddify.com"
+bundle_id="shop.aexva.vpn"
 app_bundle="build/ios/iphonesimulator/Hiddify.app"
 
 make ios-simulator-validate

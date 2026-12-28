@@ -1,3 +1,5 @@
+import 'package:hiddify/utils/utils.dart';
+import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/preferences/actions_at_closing.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/widgets/action_at_closing_dialog.dart';
@@ -27,7 +29,6 @@ import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/common/qr_code_dialog.dart';
 import 'package:hiddify/features/common/qr_code_scanner_screen.dart';
-import 'package:hiddify/features/crash_report/widget/crash_report_dialog.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/received_subscription.dart';
@@ -79,12 +80,10 @@ class DialogNotifier extends _$DialogNotifier {
   /// Several QR codes read from one image: the ones the user picks to add, or null.
   Future<List<String>?> showQrCodes(List<String> codes) => _show<List<String>>(QrCodesDialog(codes: codes));
 
-  Future<void> showCrashReport() async {
-    return await _show<void>(const CrashReportDialog());
-  }
+  Future<void> showCrashReport() async {}
 
   Future<void> showReportProblem() async {
-    return await _show<void>(const ReportProblemDialog());
+    await UriUtils.tryLaunch(Uri.parse(Constants.bugReportGithubIssueUrl));
   }
 
   Future<void> showSortProfiles() async {

@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hiddify/utils/link_parsers.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// What a subscription request tells the provider: the user agent a panel picks the format of the
 /// subscription by, and the device id (HWID) a panel limits the devices of a subscription by, in
@@ -35,8 +35,8 @@ class SubscriptionIdentity {
   /// user turns it off to send the HWID another app had, which the panel already knows.
   final bool hwidPerHost;
 
-  /// The headers of a request to [url]: the device id it is sent, none when it is off.
-  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.2.2 sing-box' : userAgent;
+  /// The AEXVA endpoint uses a dedicated format selector recognised by the panel.
+  String userAgentFor(String url) => isAexvaSubscriptionEndpoint(url) ? 'AEXVA/6.2.2 singbox' : userAgent;
 
   List<String> otherUserAgentsFor(String url) => isAexvaSubscriptionEndpoint(url) ? const [] : otherUserAgents;
 

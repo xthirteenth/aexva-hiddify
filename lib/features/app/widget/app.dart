@@ -24,7 +24,6 @@ import 'package:hiddify/features/app_based_routing/overview/app_based_routing_no
 import 'package:hiddify/features/app_update/notifier/app_update_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connection/widget/connection_wrapper.dart';
-import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_sync.dart';
 import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
@@ -43,9 +42,6 @@ import 'package:upgrader/upgrader.dart';
 bool _debugAccessibility = false;
 bool isOnPauseCalled = false;
 
-const _telegramOfferDelay = Duration(minutes: 2);
-const _telegramFirstOfferAfter = Duration(days: 3);
-const _telegramOfferEvery = Duration(days: 30);
 
 class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
   const App({super.key});
@@ -99,11 +95,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     if (PlatformUtils.isDesktop) ref.listen(killSwitchFirewallReconcilerProvider, (_, _) {});
     if (PlatformUtils.isAndroid || PlatformUtils.isIOS) ref.listen(homeWidgetSyncProvider, (_, _) {});
 
-    // a crash in the previous run is offered for sending once the first frame is up
     useEffect(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ref.read(crashReportNotifierProvider.notifier).checkOnStart();
-      });
       // outside a store, a new release is looked for a while after the start and then while the app
       // runs (a desktop app can stay in the tray for weeks); each is offered once per run
       String? offeredRelease;
@@ -122,26 +114,9 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
 
       final updateCheck = Timer(const Duration(seconds: 20), offerUpdate);
       final updateChecks = Timer.periodic(const Duration(hours: 1), (_) => offerUpdate());
-      // the Telegram channel is offered a few days after the first use, then once a month,
-      // some minutes into a run so it does not meet the update or crash report dialogs
-      final telegramOffer = Timer(_telegramOfferDelay, () async {
-        if (!ref.read(Preferences.introCompleted)) return;
-        final now = DateTime.now();
-        final firstUsed = ref.read(Preferences.firstUsedAt);
-        if (firstUsed == null) {
-          await ref.read(Preferences.firstUsedAt.notifier).update(now);
-          return;
-        }
-        if (now.difference(firstUsed) < _telegramFirstOfferAfter) return;
-        final offered = ref.read(Preferences.telegramChannelOfferedAt);
-        if (offered != null && now.difference(offered) < _telegramOfferEvery) return;
-        await ref.read(Preferences.telegramChannelOfferedAt.notifier).update(now);
-        await ref.read(dialogNotifierProvider.notifier).showTelegramChannel();
-      });
       return () {
         updateChecks.cancel();
         updateCheck.cancel();
-        telegramOffer.cancel();
       };
     }, const []);
 

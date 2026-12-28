@@ -10,6 +10,20 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('AEXVA format selector is restricted to the native HTTPS endpoint', () {
+    const identity = SubscriptionIdentity(userAgent: 'Custom/2', otherUserAgents: ['fallback'], hwidBase: 'test-device-identifier');
+    const url = 'https://sub.aexva.shop/test-token';
+    expect(identity.headersFor(url)['x-aexva-client'], '2');
+    expect(identity.headersFor(url)['x-hwid'], hwidForHost('test-device-identifier', 'sub.aexva.shop'));
+    expect(identity.userAgentFor(url), contains('singbox'));
+    expect(identity.otherUserAgentsFor(url), isEmpty);
+    for (final outside in ['https://sub.aexva.shop.example/test', 'http://sub.aexva.shop/test']) {
+      expect(identity.headersFor(outside).containsKey('x-aexva-client'), isFalse);
+      expect(identity.userAgentFor(outside), 'Custom/2');
+      expect(identity.otherUserAgentsFor(outside), ['fallback']);
+    }
+  });
+
   // the panel ignores an x-hwid outside this pattern, as if none was sent
   final remnawave = RegExp(r'^[a-zA-Z0-9=-]{10,64}$');
 
@@ -81,7 +95,7 @@ void main() {
     test('are sent with the user agent of the app, with a device id or without', () async {
       for (final sendHwid in [true, false]) {
         final sent = await identity({'subscription_send_hwid': sendHwid});
-        expect(sent.userAgent, startsWith('HiddifyNext/'));
+        expect(sent.userAgent, startsWith('AEXVA/'));
         expect(sent.otherUserAgents, fallbackUserAgents);
         expect(sent.hwidBase != null, sendHwid);
       }

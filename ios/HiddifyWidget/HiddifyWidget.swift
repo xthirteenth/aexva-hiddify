@@ -119,7 +119,7 @@ struct HiddifyWidget: Widget {
         StaticConfiguration(kind: WidgetShared.legacyKind, provider: HiddifyProvider()) { entry in
             HiddifyWidgetView(entry: entry)
         }
-        .configurationDisplayName("Hiddify")
+        .configurationDisplayName("AEXVA")
         .description("Connection, ping, profile and proxy at a glance.")
         .supportedFamilies(Self.legacyFamilies)
     }
@@ -305,7 +305,7 @@ struct HiddifyConfigurableWidget: Widget {
         AppIntentConfiguration(kind: WidgetShared.kind, intent: WidgetButtonsIntent.self, provider: HiddifyIntentProvider()) { entry in
             HiddifyWidgetView(entry: entry)
         }
-        .configurationDisplayName("Hiddify")
+        .configurationDisplayName("AEXVA")
         .description("Connection, ping, profile and proxy at a glance.")
         .supportedFamilies(HiddifyWidget.families)
     }
@@ -320,7 +320,7 @@ struct HiddifyConfigurableWidget: Widget {
 struct HiddifyControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetShared.controlKind, provider: HiddifyControlProvider()) { isOn in
-            ControlWidgetToggle("Hiddify", isOn: isOn, action: SetVPNIntent()) { on in
+            ControlWidgetToggle("AEXVA", isOn: isOn, action: SetVPNIntent()) { on in
                 // the app's own words, in its language, once it has sent a snapshot
                 let data = WidgetData(snapshot: WidgetShared.load())
                 // Control Center draws only symbols: as the system's flashlight, the filled mark, white
@@ -330,7 +330,7 @@ struct HiddifyControl: ControlWidget {
             }
             .tint(Palette.brand)
         }
-        .displayName("Hiddify")
+        .displayName("AEXVA")
         .description("Connects or disconnects the Hiddify VPN.")
     }
 

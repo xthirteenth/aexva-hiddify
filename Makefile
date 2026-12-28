@@ -637,3 +637,11 @@ ios-temp-prepare:
 	cd ios
 	pod install
 
+
+.PHONY: aexva-ios-prepare
+aexva-ios-prepare:
+	git submodule update --init --recursive
+	@test "$$(git -C hiddify-core rev-parse HEAD)" = "$$(git rev-parse HEAD:hiddify-core)"
+	$(MAKE) common-prepare
+	$(MAKE) build-ios-libs
+	cd ios && pod install

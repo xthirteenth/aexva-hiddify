@@ -19,7 +19,7 @@ abstract class Constants {
   /// (telegram_report_link.dart).
   static const bugReportTelegramBot = "hiddify_issues_bot";
   static const bugReportTelegramName = "@$bugReportTelegramBot";
-  static const bugReportGithubIssueUrl = "https://github.com/hiddify/hiddify-app/issues/new";
+  static const bugReportGithubIssueUrl = "https://github.com/xthirteenth/aexva-hiddify/issues/new";
   static const privacyPolicyUrl = "https://hiddify.com/privacy-policy/";
   static const termsAndConditionsUrl = "https://hiddify.com/terms/";
   static const cfWarpPrivacyPolicy = "https://www.cloudflare.com/application/privacypolicy/";

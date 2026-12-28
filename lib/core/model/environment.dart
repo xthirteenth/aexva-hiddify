@@ -8,7 +8,7 @@ enum Environment {
   prod,
   dev;
 
-  static const sentryDSN = String.fromEnvironment("sentry_dsn");
+  static const sentryDSN = "";
 
   // The commit this build was made from, 7 characters (the Makefile sets it); empty in a build
   // made without it, such as `flutter run`

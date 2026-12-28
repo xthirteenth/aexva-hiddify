@@ -1041,7 +1041,7 @@
 				EXCLUDED_ARCHS = armv7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HiddifyWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hiddify;
+				INFOPLIST_KEY_CFBundleDisplayName = AEXVA;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1481,7 +1481,7 @@
 				EXCLUDED_ARCHS = armv7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HiddifyWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hiddify;
+				INFOPLIST_KEY_CFBundleDisplayName = AEXVA;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1518,7 +1518,7 @@
 				EXCLUDED_ARCHS = armv7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HiddifyWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Hiddify;
+				INFOPLIST_KEY_CFBundleDisplayName = AEXVA;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				LD_RUNPATH_SEARCH_PATHS = (

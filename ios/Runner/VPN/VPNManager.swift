@@ -139,7 +139,7 @@ class VPNManager: ObservableObject {
         `protocol`.providerBundleIdentifier = Bundle.main.baseBundleIdentifier + ".HiddifyPacketTunnel"
         `protocol`.serverAddress = "localhost"
         newManager.protocolConfiguration = `protocol`
-        newManager.localizedDescription = "Hiddify"
+        newManager.localizedDescription = "AEXVA"
         do {
             try await newManager.saveToPreferences() // iOS asks the user
         } catch {
