@@ -645,3 +645,26 @@ aexva-ios-prepare:
 	$(MAKE) common-prepare
 	$(MAKE) ios-libs
 	cd ios && pod install
+
+# AEXVA release builds must use the exact pinned core and the same patch on every platform.
+.PHONY: aexva-core-prepare aexva-android-prepare aexva-macos-prepare aexva-windows-core
+aexva-core-prepare:
+	git submodule update --init --recursive
+	@test "$$(git -C hiddify-core rev-parse HEAD)" = "$$(git rev-parse HEAD:hiddify-core)"
+	bash scripts/apply-aexva-core-patches.sh
+
+aexva-android-prepare:
+	$(MAKE) common-prepare
+	$(MAKE) aexva-core-prepare
+	mkdir -p $(ANDROID_OUT)
+	$(MAKE) build-android-libs
+	test -f $(ANDROID_OUT)/$(LIB_NAME).aar
+
+aexva-macos-prepare:
+	$(MAKE) common-prepare
+	$(MAKE) aexva-core-prepare
+	$(MAKE) build-macos-libs
+
+aexva-windows-core:
+	$(MAKE) aexva-core-prepare
+	$(MAKE) build-windows-libs

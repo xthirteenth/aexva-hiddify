@@ -136,17 +136,20 @@ String hwidForHost(String base, String host) =>
     Hmac(sha256, utf8.encode(base)).convert(utf8.encode(host.toLowerCase())).toString().substring(0, 32);
 
 final subscriptionIdentityProvider = Provider<SubscriptionIdentity>((ref) {
+  // iOS is always built with the AEXVA patch; other platforms opt in only
+  // when their build uses the patched source core.
+  final extendedMieru = PlatformUtils.isIOS || const bool.fromEnvironment('AEXVA_PATCHED_CORE');
   final custom = ref.watch(SubscriptionPreferences.userAgent).trim();
   final userAgent = custom.isNotEmpty ? custom : ref.watch(appInfoProvider).requireValue.userAgent;
   final otherUserAgents = custom.isNotEmpty ? const <String>[] : fallbackUserAgents;
   if (!ref.watch(SubscriptionPreferences.sendHwid)) {
-    return SubscriptionIdentity(userAgent: userAgent, otherUserAgents: otherUserAgents, extendedMieru: PlatformUtils.isIOS);
+    return SubscriptionIdentity(userAgent: userAgent, otherUserAgents: otherUserAgents, extendedMieru: extendedMieru);
   }
   return SubscriptionIdentity(
     userAgent: userAgent,
     otherUserAgents: otherUserAgents,
     hwidBase: ref.watch(SubscriptionPreferences.hwid),
     hwidPerHost: ref.watch(SubscriptionPreferences.uniqueHwid),
-    extendedMieru: PlatformUtils.isIOS,
+    extendedMieru: extendedMieru,
   );
 });

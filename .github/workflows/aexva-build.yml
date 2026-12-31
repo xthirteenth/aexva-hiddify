@@ -1,0 +1,192 @@
+name: AEXVA cross-platform test builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [aexva/monochrome]
+    paths-ignore: ['docs/**', '**.md']
+permissions:
+  contents: read
+concurrency:
+  group: aexva-build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  IS_GITHUB_ACTIONS: '1'
+  CHANNEL: dev
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - id: version
+        run: echo "build=$((60301 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: hiddify-core/go.mod
+          cache: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: ./.github/actions/set-build-number
+        with:
+          build: ${{ needs.version.outputs.build }}
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        env:
+          CHANNEL: stable
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Prepare Android SDK and pinned core
+        run: |
+          sdkmanager "platforms;android-36" "ndk;28.2.13676358"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          make aexva-android-prepare
+      - name: Build test APK
+        run: |
+          flutter build apk --release --dart-define=AEXVA_PATCHED_CORE=true
+          mkdir -p out
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          if [[ ! -f "$apk" ]]; then apk=build/app/outputs/flutter-apk/app-universal-release.apk; fi
+          test -f "$apk"
+          cp "$apk" out/AEXVA-Android-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEXVA-Android-${{ needs.version.outputs.build }}
+          path: out/AEXVA-Android-test.apk
+          if-no-files-found: error
+  apple:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ios, macos]
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: hiddify-core/go.mod
+          cache: false
+      - uses: ./.github/actions/set-build-number
+        with:
+          build: ${{ needs.version.outputs.build }}
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        env:
+          CHANNEL: stable
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Check Xcode and build native core
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          make aexva-${{ matrix.platform }}-prepare
+      - name: Build unsigned iOS package
+        if: matrix.platform == 'ios'
+        run: |
+          flutter build ios --release --no-codesign --dart-define=AEXVA_PATCHED_CORE=true
+          bash scripts/package-aexva-ios.sh
+      - name: Build macOS disk image (ad hoc signing)
+        if: matrix.platform == 'macos'
+        run: |
+          bash macos/scripts/build-admin-bgservice-core.sh
+          export XCODE_XCCONFIG_FILE="$PWD/macos/Runner/Configs/Unsigned.xcconfig"
+          flutter build macos --release --dart-define=AEXVA_PATCHED_CORE=true
+          bash scripts/package-aexva-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEXVA-${{ matrix.platform }}-${{ needs.version.outputs.build }}
+          path: out/AEXVA-*
+          if-no-files-found: error
+  windows-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: hiddify-core/go.mod
+          cache: false
+      - name: Cross-compile pinned Windows core
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64
+          make aexva-windows-core
+      - uses: actions/upload-artifact@v4
+        with:
+          name: internal-windows-core
+          path: |
+            hiddify-core/bin/hiddify-core.dll
+            hiddify-core/bin/hiddify-core.h
+            hiddify-core/bin/libcronet.dll
+            hiddify-core/bin/HiddifyCore.exe
+            hiddify-core/bin/HiddifyAdmin.exe
+            hiddify-core/bin/HiddifyCoreEngine.exe
+          if-no-files-found: error
+          retention-days: 1
+  windows:
+    needs: [version, windows-core]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: internal-windows-core
+          path: hiddify-core/bin
+      - uses: ./.github/actions/set-build-number
+        with:
+          build: ${{ needs.version.outputs.build }}
+      - name: Provide unzip for Flutter setup on Windows
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/unzip-shim"
+          mkdir -p "$dir"
+          cp .github/actions/setup-flutter/unzip-shim "$dir/unzip"
+          chmod +x "$dir/unzip"
+          echo "$dir" >> "$GITHUB_PATH"
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
+        env:
+          CHANNEL: stable
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Generate Flutter code
+        shell: bash
+        run: |
+          flutter pub get
+          dart run slang
+          dart run build_runner build
+      - name: Build Windows x64
+        shell: pwsh
+        run: |
+          flutter build windows --release --dart-define=AEXVA_PATCHED_CORE=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $release = "build/windows/x64/runner/Release"
+          foreach ($file in @("Hiddify.exe","hiddify-core.dll","libcronet.dll","HiddifyAdmin.exe","HiddifyCoreEngine.exe")) {
+            if (!(Test-Path "$release/$file")) { throw "Missing $file" }
+          }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive -Path "$release/*" -DestinationPath out/AEXVA-Windows-x64.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEXVA-Windows-${{ needs.version.outputs.build }}
+          path: out/AEXVA-Windows-x64.zip
+          if-no-files-found: error
