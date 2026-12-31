@@ -7,8 +7,8 @@ class ConnectionButtonTheme extends ThemeExtension<ConnectionButtonTheme> {
   final Color? connectedColor;
 
   static const ConnectionButtonTheme light = ConnectionButtonTheme(
-    idleColor: Color(0xFF287B7A),
-    connectedColor: Color(0xFF24D9C5),
+    idleColor: Color(0xFFA3A3A3),
+    connectedColor: Color(0xFFF1EFE9),
   );
 
   @override

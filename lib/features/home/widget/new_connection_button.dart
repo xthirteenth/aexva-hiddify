@@ -78,14 +78,14 @@ class CirclePainter extends CustomPainter {
     final double cy = size.height / 2;
 
     Color baseColor;
-    var innerCircleColor = [const Color(0xFF455FE9), const Color(0xFF3446A5)];
+    var innerCircleColor = [const Color(0xFFA3A3A3), const Color(0xFF494949)];
     if (currentState == ConnectionStateStatus.connected) {
       baseColor = Colors.green.shade900;
     } else if (currentState == ConnectionStateStatus.error) {
       baseColor = Colors.red.shade900;
     } else {
       // baseColor = const Color(0xFFB8C7F4);
-      baseColor = const Color(0xFF3446A5);
+      baseColor = const Color(0xFF494949);
     }
     innerCircleColor = [
       baseColor.withAlpha(230),

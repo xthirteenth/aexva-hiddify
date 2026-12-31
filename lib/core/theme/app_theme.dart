@@ -16,7 +16,14 @@ class AppTheme {
   static const fontFamilyFallback = [FontFamily.hiddify, FontFamily.emoji];
 
   ThemeData lightTheme(ColorScheme? lightColorScheme) {
-    final ColorScheme scheme = lightColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF008C83));
+    final ColorScheme scheme = ColorScheme.fromSeed(seedColor: const Color(0xFFA3A3A3)).copyWith(
+      primary: const Color(0xFF191919),
+      onPrimary: const Color(0xFFF1EFE9),
+      surface: const Color(0xFFF1EFE9),
+      onSurface: const Color(0xFF080808),
+      onSurfaceVariant: const Color(0xFF494949),
+      outline: const Color(0xFF757575),
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -27,8 +34,22 @@ class AppTheme {
   }
 
   ThemeData darkTheme(ColorScheme? darkColorScheme) {
-    final ColorScheme scheme =
-        darkColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF008C83), brightness: Brightness.dark);
+    final ColorScheme scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFFA3A3A3),
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: const Color(0xFFF1EFE9),
+      onPrimary: const Color(0xFF080808),
+      primaryContainer: const Color(0xFF303030),
+      onPrimaryContainer: const Color(0xFFF1EFE9),
+      surface: const Color(0xFF080808),
+      surfaceContainer: const Color(0xFF191919),
+      surfaceContainerLow: const Color(0xFF191919),
+      surfaceContainerHigh: const Color(0xFF242424),
+      onSurface: const Color(0xFFF1EFE9),
+      onSurfaceVariant: const Color(0xFFA3A3A3),
+      outline: const Color(0xFF626262),
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
@@ -66,8 +87,8 @@ class AppTheme {
             dateTimePickerTextStyle: withFonts(def.textTheme.dateTimePickerTextStyle),
             tabLabelTextStyle: withFonts(def.textTheme.tabLabelTextStyle),
           ).copyWith(),
-          barBackgroundColor: def.barBackgroundColor,
-          scaffoldBackgroundColor: def.scaffoldBackgroundColor,
+          barBackgroundColor: defaultMaterialTheme.colorScheme.surfaceContainer,
+          scaffoldBackgroundColor: defaultMaterialTheme.scaffoldBackgroundColor,
         ),
       ),
     );
