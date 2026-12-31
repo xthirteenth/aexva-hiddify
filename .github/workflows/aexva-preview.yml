@@ -1,7 +1,7 @@
 name: AEXVA client checks
 on:
   push:
-    branches: [aexva/client]
+    branches: [aexva/client, aexva/monochrome]
   workflow_dispatch:
 permissions:
   contents: read

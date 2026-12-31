@@ -7,7 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 
 const _logo = 'assets/images/logo.svg';
-const _light = Color(0xFFF1EFE9);
+const _light = Color(0xFF080808);
 const _dark = Color(0xFF080808);
 
 /// The native splash, the Hiddify logo on the app's background, from the tap until the app shows its first
